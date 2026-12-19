@@ -1205,7 +1205,7 @@ sealed class ChargeChart : Form
         int first = 0;
         while (first < samples.Length && samples[first].Time < from) first++;
         int begin = first;
-        if (first > 0 && (from - samples[first - 1].Time).TotalMinutes <= 15) begin = first - 1;
+        if (first > 0) begin = first - 1;
 
         List<PointF> current = null;
         DateTime prev = DateTime.MinValue;
@@ -1213,18 +1213,13 @@ sealed class ChargeChart : Form
         for (int i = begin; i < samples.Length; i++)
         {
             if (samples[i].Time > to) break;
-            if (current != null && (samples[i].Time - prev).TotalMinutes > 15)
-            {
-                if (current.Count > 0) segments.Add(current);
-                current = null;
-            }
             if (current == null) current = new List<PointF>();
             DateTime t = samples[i].Time < from ? from : samples[i].Time;
             current.Add(new PointF(X(plot, from, to, t), Y(plot, samples[i].Percent)));
             prev = samples[i].Time;
             lastPercent = samples[i].Percent;
         }
-        if (current != null && lastPercent >= 0 && (to - prev).TotalMinutes <= 15)
+        if (current != null && lastPercent >= 0)
         {
             int endPercent = livePercent >= 0 ? livePercent : lastPercent;
             float x = X(plot, from, to, to);
